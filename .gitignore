@@ -1,0 +1,18 @@
+# Python et Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Environnements et secrets locaux
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Fichiers macOS
+.DS_Store
+
+# Artefacts temporaires
+*.log
