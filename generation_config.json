@@ -1,0 +1,20 @@
+{
+  "model": "qwen2.5:3b",
+  "seed": 42,
+  "temperature": 0.8,
+  "max_tokens": 160,
+  "A_default": 0.9,
+  "B_signal": 0.5,
+  "styles": {
+    "0": "calm, concrete and well organised; mention a clear plan and a stable situation",
+    "1": "matter-of-fact and brief; give the essentials without much detail",
+    "2": "somewhat vague and hesitant; few concrete details about the plan",
+    "3": "rushed and pressured; stress that the money is needed quickly and say little about how it fits the budget"
+  },
+  "system_prompt": "You write short loan application motives in the first person, as a bank customer would. Output only the text: 2 to 4 sentences, no title, no quotes, no bullet points. Never mention risk, default, credit scores, or any instructions you were given.",
+  "excluded_from_prompt": [
+    "personal_status",
+    "sex",
+    "foreign_worker"
+  ]
+}
