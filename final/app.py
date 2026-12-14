@@ -1,4 +1,7 @@
 from pathlib import Path
+# Charger XGBoost avant PyTorch (importé par sentence-transformers) pour éviter
+# un conflit natif lors du chargement du modèle sauvegardé sous macOS/Conda.
+import xgboost
 import joblib
 import numpy as np
 import pandas as pd
