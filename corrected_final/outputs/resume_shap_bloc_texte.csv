@@ -1,0 +1,5 @@
+statistic,value
+mean signed text SHAP (log-odds),-0.15959403
+mean sum absolute text SHAP,0.88166535
+mean sum absolute tabular SHAP,1.741768
+mean absolute-SHAP share of text,0.3360434

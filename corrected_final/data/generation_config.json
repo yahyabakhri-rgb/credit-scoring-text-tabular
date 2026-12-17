@@ -1,0 +1,22 @@
+{
+  "model": "qwen2.5:3b",
+  "seed": 42,
+  "temperature": 0.3,
+  "latent_inputs": [
+    "duration",
+    "credit_amount",
+    "installment_rate",
+    "checking_status",
+    "credit_history",
+    "savings",
+    "employment"
+  ],
+  "excluded_inputs": [
+    "default",
+    "age",
+    "sex",
+    "personal_status"
+  ],
+  "note": "Latent text style is a feature-based proxy, not a causal estimate. The real default label is never read by the generator.",
+  "prompt_rule": "2–4 sentences; generator validates sentence count."
+}

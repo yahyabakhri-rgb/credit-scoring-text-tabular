@@ -1,0 +1,370 @@
+\documentclass[11pt,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\usepackage{fancyhdr}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=3pt,topsep=3pt}
+\definecolor{codebg}{HTML}{F4F6F8}
+\definecolor{codeframe}{HTML}{D7DEE5}
+\lstset{language=Python,basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=single,rulecolor=\color{codeframe},breaklines=true,columns=fullflexible,showstringspaces=false,upquote=true,aboveskip=8pt,belowskip=8pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Credit scoring project guide}\fancyhead[R]{Beginner edition}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\title{A Beginner's Guide to the Credit Scoring Project\\\large What the files do, how the code works, and what the results mean}
+\author{Project companion guide}
+\date{December 2026}
+\begin{document}
+\frontmatter\maketitle\tableofcontents
+\chapter*{How to use this guide}
+This guide explains both project versions in plain English. You do not need to know machine learning already. Read Chapters 1--7 first to understand the idea and the original version. Read Chapters 8--11 for the corrected version and its results. The file map and run instructions are near the end.
+
+There are two separate project folders. \texttt{final/} is the original completed version that was uploaded to GitHub. \texttt{corrected\_final/} is the new experiment with regenerated text that does not use the real default label. The corrected version has not been pushed to GitHub. The guide describes the files currently in these folders; keep the folders separate when presenting results.
+
+\textbf{Main conclusion in one sentence:} In the corrected experiment, the validation process selected the tabular-only logistic model. Adding the regenerated text did not produce a statistically reliable improvement on the test set. That is a valid result and should be presented honestly.
+\mainmatter
+\chapter{The project in everyday language}
+A bank would like to estimate whether a person who asks for a loan will fail to repay it. The available data has structured facts such as the loan amount, duration, savings category, and employment history. These are called \textbf{tabular data}: each fact has its own column.
+
+The assignment asks whether a written explanation of the loan purpose can add useful information. The German Credit dataset does not include trustworthy free-text loan stories. The team therefore creates synthetic stories with a local language model. A sentence encoder turns each story into numbers so a classifier can use it.
+
+The project compares a tabular-only model with models that also receive text. The word ``enriched'' describes the question being studied; it does not guarantee that text will improve the final score. The test result decides what the evidence supports.
+
+\section{The target and the inputs}
+The \textbf{target} is the answer the model learns to predict. In this project, \texttt{default = 1} means a default is recorded; \texttt{default = 0} means no default. The other allowed columns are inputs. Never include the target itself among the inputs: that would let the model read the answer.
+
+\section{The main ideas without jargon}
+\begin{description}[leftmargin=2.5cm,style=nextline]
+\item[Training] The model studies examples whose answers are known.
+\item[Validation] A separate group is used to compare candidate models and choose one.
+\item[Test] A final separate group is used to estimate how the chosen process works on new examples.
+\item[Leakage] Information from the answer or from a held-out group slips into model fitting. Leakage makes scores look better than they should.
+\item[Embedding] A list of numbers that represents the meaning or patterns of a text.
+\item[PCA] A way to compress many embedding numbers into fewer summary numbers while keeping as much variation as possible.
+\item[Calibration] A check or adjustment so that predicted probabilities match observed frequencies. If a model says 100 clients each have a 20 percent risk, roughly 20 should default for those predictions to be well calibrated.
+\item[Interpretability] An explanation of which inputs a model used and how they affected its score.
+\end{description}
+
+\chapter{What the teacher asks for}
+The instructions in \texttt{read.md} allow either UCI Credit Card Default or UCI Statlog German Credit. This project uses the 1,000-row Statlog German Credit data. The teacher asks for data exploration, a simple baseline, at least two advanced models, embeddings with two encoders, dimensionality reduction, imbalance handling, calibrated probabilities, subgroup analysis, metrics, interpretation, and a deployed application.
+
+\begin{longtable}{p{3.2cm}p{5.5cm}p{5.1cm}}
+\toprule\textbf{Instruction} & \textbf{What it means} & \textbf{Where to find it}\\\midrule
+\endhead
+Open data & Use a documented dataset and retain its license/reference. & \texttt{data/german.data}, \texttt{data/LICENSE}, decoded CSV.\\
+Exploration and preparation & Read columns, decode categories, check values and split before learned transforms. & Notebook 01 in each version.\\
+Simple baseline and advanced models & Compare logistic regression with WoE, XGBoost, and LightGBM. & Notebook 03.\\
+Text encoders & Use frozen MiniLM and MPNet sentence encoders. & Notebook 02 and saved embedding arrays.\\
+Dimensionality reduction & Fit PCA with 16 and 64 components and compare. & Notebooks 02 and 03.\\
+Class imbalance and cost & Account for the 30/70 class split and use the 5:1 error cost to select a threshold. & Notebook 03.\\
+Calibration and fairness & Compare Platt and isotonic calibration; report results by sex and age. & Notebooks 03 and 04.\\
+Evaluation and interpretation & Report AUC, Gini, KS, Brier, and either SHAP, permutation importance, or error analysis. & Notebooks 03--06.\\
+Deployment and version control & Provide a Streamlit application and a Git repository. & \texttt{app.py}; repository history.\\
+\bottomrule
+\end{longtable}
+
+The assignment's latent-factor sentence matters. A latent factor means a hidden quantity used in the simulation to shape the generated story and relate to risk. The original version directly used the real default label to construct this quantity. The corrected version removes the label from the generator. It uses a feature-based noisy risk-style proxy instead. Because German Credit's observed default labels already exist, this proxy is not proof of a real causal hidden factor. The guide and notebooks state that limitation.
+
+\chapter{How the data moves through the project}
+\section{The dataset}
+There are 1,000 historical applicants. The target is imbalanced: 300 defaults and 700 non-defaults, or 30 percent and 70 percent. The input file is the UCI German Credit data. The decoded CSV changes category codes into readable descriptions while retaining model-ready codes in other columns.
+
+\section{The fixed split}
+The project stores row indexes in \texttt{data/split\_indices.json}. The split has 600 training rows, 200 validation rows, and 200 test rows. The split is stratified: each group has about the same default proportion. The random seed is 42 so a rerun can reproduce the same partition.
+
+A scaler, WoE table, PCA model, classifier, or calibration model must be fitted only on the allowed development rows. It is then applied to the held-out rows. The test set must not guide model selection or threshold choice.
+
+\section{The text route}
+The original pipeline is: narrative text \(\rightarrow\) MiniLM or MPNet encoder \(\rightarrow\) saved embedding vector \(\rightarrow\) standardization and PCA \(\rightarrow\) combined feature table \(\rightarrow\) classifier.
+
+The corrected generator does not read \texttt{default}. It calculates style levels from loan and borrower features plus random noise, using training rows to set the scale and quartile cut points. The local Ollama model writes three-sentence narratives from a limited set of facts and the style instruction. A check rejects text outside two to four sentences or containing prohibited topics. Age and personal status are left out of the text prompt to make the fairness discussion cleaner.
+
+\chapter{Original version: what it does}
+The \texttt{final/} directory is the original completed project version. It remains the baseline for comparison and has its own notebooks, data, saved model, reports, and app.
+
+\section{Original notebook 00: archived combined work}
+\texttt{00\_notebook\_original\_archive.ipynb} contains the original, larger notebook: imports, data loading, target definition, category decoding, stratified split, exploration, text-generation code, model experiments, calibration and later analysis. It is kept as an archive. The phase notebooks 01--06 organize the final deliverable more clearly.
+
+In the archived generator, the latent score included \texttt{0.9 * default}. The style level therefore carried information from the actual answer into generated language. This explains why the original text could appear helpful on validation and why the original test comparison is a warning: the data-generation design was target-informed. It must not be described as evidence that real customer narratives improve credit scoring.
+
+\section{Original notebook 01: data and exploration}
+This notebook reads the raw German Credit file, names its columns, defines the binary target, decodes categorical values, checks missing values and duplicates, and loads the stored train/validation/test split. The checks describe the data; they do not use the test labels to fit a model.
+
+\section{Original notebook 02: audit and embeddings}
+This notebook checks that each of the 1,000 texts has a matching row index, that there are no blank or duplicated texts, and that saved MiniLM and MPNet embeddings have the expected number of rows. It also checks requested sentence length and fits PCA only on training rows for its comparison. The original audit found 96 stories outside the requested two-to-four sentence range.
+
+\section{Original notebook 03: baseline, candidate models, and final evaluation}
+The baseline is logistic regression after Weight of Evidence encoding. \textbf{WoE} replaces each category with a number based on how often default and non-default cases occurred in that category in training data. Smoothing prevents rare categories from receiving extreme values. The notebook also trains XGBoost and LightGBM.
+
+It compares tabular-only features with MiniLM/MPNet embeddings reduced to 16 or 64 PCA components. There are five feature choices (tabular, MiniLM-16, MiniLM-64, MPNet-16, MPNet-64) and three classifier choices, or 15 candidate configurations. The original version selected from a single 200-row validation group. It then used five-fold out-of-fold predictions on the 800 development rows to calibrate probabilities and choose the 5:1 cost threshold, fitted the selected model on all development rows, and evaluated on test.
+
+\section{Original notebooks 04--06}
+Notebook 04 presents validation and final test scores, subgroup fairness, numerical gaps, permutation importance, and a short oral presentation outline. Notebook 05 compares a tabular model with a model labeled as text-enabled, calculates paired bootstrap intervals, and plots reliability. Notebook 06 uses SHAP TreeExplainer on the XGBoost model with text, makes a global beeswarm plot, and generates three waterfall explanations.
+
+\section{Original app and outputs}
+The original \texttt{app.py} collects tabular values and a free-text loan narrative, encodes the narrative using MiniLM, applies the saved pipeline and calibration, and displays a probability and threshold-based class. The \texttt{outputs/} folder contains the saved bundle, test metrics, test predictions, fairness table, validation comparison, permutation importance, PCA variance, and SHAP figures.
+
+\chapter{How to understand the measurements}
+\section{AUC}
+AUC measures how often a randomly selected default case receives a higher risk score than a randomly selected non-default case. An AUC of 0.5 is no better than random ordering; 1.0 is perfect ordering. AUC measures ranking, not probability accuracy at one threshold.
+
+\section{Gini}
+For this project, \(\text{Gini}=2\times\text{AUC}-1\). It is another way to express ranking separation. It is not an independent metric.
+
+\section{KS}
+KS is the largest gap between the cumulative score distributions of default and non-default cases. Larger usually means better separation. It depends on the entire test sample and can vary with small samples.
+
+\section{Brier score}
+Brier is the mean squared difference between predicted probability and the actual 0/1 outcome. Lower is better. It assesses probability quality and responds to calibration. It should be considered together with the reliability curve.
+
+\section{Threshold and the cost matrix}
+A probability becomes a class decision only after choosing a threshold. The German Credit cost matrix used here assigns five cost units to predicting a defaulter as safe and one unit to rejecting a good client. The selected threshold is chosen using development predictions, not the test. A threshold below 0.5 is reasonable when missing a defaulter costs more.
+
+\section{Bootstrap confidence interval}
+Bootstrap repeatedly resamples test cases and recalculates a metric. The project resamples defaults and non-defaults separately, preserving their observed counts, and compares the same resampled people for both models. The 2.5th and 97.5th percentiles form a 95 percent interval. If a paired interval for the text-minus-tabular difference contains zero, the observed difference is not strong evidence of a reliable gain or loss.
+
+\section{SHAP}
+SHAP assigns parts of a model's output to its input features. A global beeswarm shows how feature contributions vary across many records. A waterfall shows how feature contributions add up for one record. Here XGBoost SHAP values are on raw log-odds before Platt calibration. PCA text components are mixtures of embedding dimensions, not words. SHAP describes what one model relied on; it does not show that text improved performance. The matched with/without-text test comparison answers the gain question more directly.
+
+\chapter{Corrected version: the main changes}
+The \texttt{corrected\_final/} directory is a separate experiment. It does not overwrite the original. It retains the same dataset and fixed split, but it generates a new set of narratives with the label excluded.
+
+\section{The generator, line by line in plain language}
+\texttt{generate\_texts.py} has five main parts:
+\begin{enumerate}
+\item It defines the project directory and the local model name \texttt{qwen2.5:3b}.
+\item \texttt{make\_risk\_level} selects only duration, amount, installment rate, checking status, credit history, savings, and employment. It standardizes these using training-row means and standard deviations, averages the standardized values, adds seeded random noise, and divides the score into four training-based groups. It never reads the default column.
+\item \texttt{main} reads the decoded table and generates a story for each row. The prompt contains purpose, amount, duration, employment, and housing. It does not include age, sex, marital status, or default.
+\item \texttt{valid\_text} checks that each output has two to four sentences and avoids explicit age, sex, marital status, risk, default, and score terms. Invalid output triggers up to two retries.
+\item The script checkpoints every 25 records and saves \path{texts.csv}, \path{latent_z.csv}, and \path{generation_config.json}.
+\end{enumerate}
+
+The feature-based score is a \textbf{proxy for writing style}, not a verified hidden cause of real loan defaults. Its relationship with the actual outcome can only come from relationships among observed borrower features and the historical target. The project therefore describes it as a synthetic proxy, not as causal evidence.
+
+\section{Corrected notebook 02: text and embedding audit}
+The audit reports 1,000 rows, 0 blank narratives, 0 exact duplicates, and 0 texts outside the two-to-four-sentence rule. It confirms that the MiniLM and MPNet arrays have 1,000 rows. It reports explained PCA variance for 16 and 64 components. The encoder is frozen; PCA is fitted on training rows in this exploration notebook.
+
+\section{Corrected notebook 03: model comparison}
+The notebook tests WoE logistic regression, XGBoost, and LightGBM with each allowed feature set. It selects the model with the best validation AUC. The corrected validation winner is \textbf{tabular-only WoE logistic regression}, with AUC 0.735. The best text configuration was below that score, so the final bundle and app use tabular inputs only.
+
+The notebook still uses the course's train/validation/test method: 600 rows to fit candidates, 200 validation rows to choose, then five-fold out-of-fold predictions on the 800-row development set to calibrate and set the cost threshold. This reduces calibration leakage. It does not eliminate uncertainty from choosing among 15 candidates on one validation set; the final test comparison is important for that reason.
+
+\section{Corrected notebook 04: fairness}
+The notebook reports default rates, AUC, Brier, selection rate, true-positive rate (TPR), and false-positive rate (FPR) by sex and age band. TPR asks what share of actual defaults the classifier catches. FPR asks what share of actual non-defaults it incorrectly flags. Selection rate is the share classified as default. The max-minus-min gaps are descriptive; small groups make them uncertain.
+
+The categorical input \texttt{personal\_status} remains in the model. In this dataset its codes combine sex and marital status. Removing a separate \texttt{sex} field would not remove the sex information in \texttt{personal\_status}. The notebook says this explicitly and cautions against claiming fairness certification.
+
+\section{Corrected notebook 05: the matched text comparison}
+This notebook compares WoE logistic regression against another WoE logistic model with MiniLM and PCA16. Both use the same 200 test people. For the text model, the notebook fits scaling, PCA, category WoE, and the classifier inside each development fold when building out-of-fold predictions. It uses those predictions to fit Platt calibration, then fits on the full development data and scores the untouched test set.
+
+The test result is AUC 0.815 for tabular and 0.816 with MiniLM. The AUC difference is 0.001, with a paired 95 percent bootstrap interval from -0.022 to 0.024. Brier is 0.155 for each (the difference is about 0.0005, interval -0.007 to 0.009). These results do not establish a reliable text gain. The proper conclusion is not ``text definitely hurts'' or ``text helps''; the measured difference is tiny and uncertain.
+
+\section{Corrected notebook 06: SHAP candidate}
+The validation-selected final model is tabular-only, so it has no text features to explain. To meet the text-interpretability requirement, notebook 06 fits a separate, regularized XGBoost + MiniLM/PCA16 candidate and applies TreeExplainer. It reports AUC 0.784 and Brier 0.184 for this diagnostic candidate. The average absolute SHAP magnitude share attributed to text components is about 33.6 percent. This means the candidate uses text components; it does not mean those components improve test performance. The paired comparison in notebook 05 is the evidence about improvement.
+
+The beeswarm gives the global pattern. Three waterfall plots show low-, middle-, and high-scored test examples. They explain model behavior, not a real person's causal default risk.
+
+\section{Corrected Streamlit app}
+The app loads the selected saved bundle. Because validation chose a tabular model, it collects only tabular fields and tells the user that the text experiment is reported in the notebooks but not used in the deployed score. This is more accurate than making the app use a text model that validation did not select. The app start was checked locally; an interactive prediction was not separately exercised in a browser.
+
+\chapter{Results: what to say and what not to say}
+\section{Original version}
+The original validation selected MiniLM PCA16 XGBoost at AUC 0.802. On the original test, the text model scored AUC 0.739, while the tabular XGBoost comparison scored 0.789. The paired difference was -0.049 with a 95 percent interval from -0.112 to 0.014. The interval includes zero. The result does not show a reliable benefit from the original text. Because the old text style was built partly from the true default, this evaluation also has a target-informed generation concern.
+
+\section{Corrected version}
+The corrected selection chose the tabular WoE logistic model. Its final Platt-calibrated test AUC is 0.815, Gini 0.631, KS 0.579, and Brier 0.155. The matched text comparison has essentially the same AUC and Brier. Its intervals include zero. The corrected experiment therefore does not demonstrate that these synthetic narratives add predictive value to these tabular features.
+
+\section{Fairness gaps in the corrected test results}
+Using the saved subgroup output, the sex gaps (maximum minus minimum) are approximately 0.10 for TPR, 0.083 for FPR, 0.099 for selection rate, 0.026 for AUC, and 0.004 for Brier. Across the age bands they are approximately 0.40, 0.113, 0.107, 0.264, and 0.098 respectively. The age groups have only 29--66 test cases each, so these gaps can move substantially with a different sample. Report them as observed descriptive differences, not proof of discrimination or proof of fairness.
+
+\section{A short oral explanation}
+\begin{quote}\small
+We used the 1,000-row UCI German Credit data and split it into training, validation, and test groups before fitting transformations. We compared WoE logistic regression, XGBoost, and LightGBM, and tested MiniLM and MPNet embeddings with PCA. In the corrected version, the text generator does not read the real default label. Validation selected the tabular WoE logistic model. On the held-out test, adding MiniLM produced almost no change: the paired AUC difference was about 0.001 and its confidence interval included zero. SHAP explains a separate XGBoost-with-text candidate, but its feature attributions are not evidence of improvement. The text is synthetic, and our result does not show a reliable gain from text in this experiment.
+\end{quote}
+
+\chapter{Reading the important code}
+This chapter connects common lines of Python to the project decisions. The examples are shortened so each idea is visible. The notebooks contain the complete versions.
+
+\section{Read the saved split instead of making a new one}
+\begin{lstlisting}
+split = json.loads((DATA_DIR / 'split_indices.json').read_text())
+train_idx = np.asarray(split['train'], dtype=int)
+val_idx = np.asarray(split['val'], dtype=int)
+test_idx = np.asarray(split['test'], dtype=int)
+\end{lstlisting}
+\texttt{read\_text()} opens the JSON file. \texttt{json.loads()} turns its contents into a Python dictionary. The three arrays say which rows belong in each group. Keeping one saved split lets the notebooks compare the same people and prevents accidental overlap. The test rows are not used to fit or choose a model.
+
+\section{Separate the answer from the inputs}
+\begin{lstlisting}
+y = df['default'].astype(int)
+X_tab = df.drop(columns=['default', 'text', 'idx', 'sex', 'z_level'])
+\end{lstlisting}
+The first line saves the answer as \texttt{y}. The next line builds the tabular input table \texttt{X\_tab}. It removes the real answer, raw story, row identifier, and hidden style label. Encoded text columns are also removed in the full notebook. This is a key leakage check: a row ID or answer should not be an ordinary model input.
+
+\section{What the WoE calculation means}
+For one category such as a checking-account code, count defaults and non-defaults in training data. With smoothing \(\alpha\), the code calculates roughly:
+\[
+\mathrm{WoE}(c)=\log\left(\frac{\text{share of all defaults in category }c}{\text{share of all non-defaults in category }c}\right).
+\]
+The exact code first adds a small \(\alpha=0.5\) to category counts, then calculates each category's distribution among defaults and among good clients. Smoothing keeps a category with very few people from producing an infinite or extreme number. A category with more defaults relative to non-defaults gets a more positive bad-risk value. The mappings are fitted only on the training fold and reused for its validation fold.
+
+\section{Standardization and PCA}
+\begin{lstlisting}
+scaler = StandardScaler().fit(embedding_matrix[train_idx])
+Z_train = scaler.transform(embedding_matrix[train_idx])
+pca = PCA(n_components=16, random_state=42).fit(Z_train)
+Z_all = pca.transform(scaler.transform(embedding_matrix))
+\end{lstlisting}
+An encoder can return hundreds of numbers per story. \texttt{StandardScaler} centers and scales each coordinate using training rows. \texttt{PCA} finds 16 new axes that retain as much training variation as possible. The fitted objects are then applied to other rows. In a cross-validation fold, the scaler and PCA are fitted again using only that fold's fit rows. Never fit PCA on validation or test rows for the model-selection comparison.
+
+\section{The classifier and class weights}
+A logistic model estimates a probability from a weighted sum of inputs passed through a logistic curve. XGBoost and LightGBM build many small decision trees in sequence. The positive weight is computed as the number of non-defaults divided by defaults in the current fit group. Since there are more non-defaults, this makes default examples count more during fitting. It does not change the labels; it changes the training penalty for mistakes.
+
+\section{Out-of-fold predictions}
+\begin{lstlisting}
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+for fit_pos, holdout_pos in cv.split(dev_idx, y_dev):
+    fit_rows = dev_idx[fit_pos]
+    holdout_rows = dev_idx[holdout_pos]
+    model.fit(X.iloc[fit_rows], y.iloc[fit_rows])
+    oof[holdout_pos] = model.predict_proba(X.iloc[holdout_rows])[:, 1]
+\end{lstlisting}
+Five-fold cross-validation divides development rows into five parts. In turn, four parts fit the model and the fifth receives predictions. Every development row gets an out-of-fold prediction from a model that did not train on it. These predictions are used to fit calibration and choose a threshold without pretending training predictions are new data.
+
+\section{Threshold cost in code}
+\begin{lstlisting}
+pred = (probability >= threshold).astype(int)
+fn = ((pred == 0) & (actual == 1)).sum()
+fp = ((pred == 1) & (actual == 0)).sum()
+cost = 5 * fn + fp
+\end{lstlisting}
+A probability at or above the threshold is classified as default. A false negative is a real defaulter predicted as safe; it costs five. A false positive is a real good client predicted as default; it costs one. The code tries thresholds from 0.01 to 0.99 and keeps the one with the smallest cost on development out-of-fold scores. This yields a project-specific classroom threshold, not a universal banking rule.
+
+\section{Platt and isotonic calibration}
+Platt calibration fits a logistic curve to the log-odds of out-of-fold model scores. Isotonic calibration fits a non-decreasing mapping without assuming that the mapping is a logistic curve. Both are trained on development predictions. Calibration can change Brier score and the threshold-based decisions. A monotonic calibration usually preserves ordering, so AUC often remains the same or nearly the same.
+
+\section{What happens inside the corrected text comparison}
+Notebook 05 begins with the same tabular input table for both candidates. For the text candidate, each fold fits an embedding scaler and PCA16 on only its fit rows, makes WoE encodings on those same rows, and trains logistic regression. It predicts that fold's held-out rows. After OOF calibration, it refits on all 800 development rows and scores the 200 test rows. The tabular probabilities come from the selected tabular model fitted by notebook 03. The bootstrap then samples the same test people for both sets of probabilities, so the difference interval is paired.
+
+\section{What the SHAP code computes}
+\begin{lstlisting}
+explainer = shap.TreeExplainer(xgb, model_output='raw')
+explanation = explainer(X_test_encoded)
+text_sum = explanation.values[:, text_mask].sum(axis=1)
+\end{lstlisting}
+The encoded XGBoost input contains tabular columns and 16 text PCA components. TreeExplainer calculates feature contributions in the model's raw log-odds scale. The mask identifies columns whose names begin with \texttt{txt\_}. Summing those contributions gives one signed text-block contribution per person. Taking absolute values gives a magnitude summary that does not cancel positive and negative effects. Neither sum is an accuracy gain; the separate test ablation is needed for that.
+
+\section{How the app scores an application}
+The Streamlit app loads \texttt{credit\_scoring\_bundle.joblib}. It reads the user's tabular selections into one-row data. If the bundle says the model uses an encoder, it embeds the narrative and applies saved scaling/PCA. In the corrected bundle, the selected encoder is \texttt{None}; the app therefore skips text encoding and builds the same WoE features as the chosen tabular model. It applies Platt calibration, compares the probability with the saved threshold, and displays the result. The app does not retrain or create a new threshold each time someone uses it.
+
+\chapter{Every folder and file}
+\section{The original folder: \texttt{final/}}
+\begin{longtable}{p{3.3cm}p{10.2cm}}
+\toprule\textbf{Path} & \textbf{Purpose}\\\midrule\endhead
+\path{README\_FR.md} & Original French start guide and project summary.\\
+\path{requirements.txt} & Python package requirements for the original app and notebooks.\\
+\path{app.py} & Streamlit form that scores a tabular application plus text with the original saved model.\\
+\path{data/} & Raw and decoded German Credit data, original texts, latent score, split indexes, generation config, and saved MiniLM/MPNet embeddings.\\
+\path{notebooks/00...06} & Original archived work and the six organized analysis/presentation notebooks.\\
+\path{outputs/credit\_scoring\_bundle.joblib} & Fitted original model and preprocessing/calibration objects for the app.\\
+\path{outputs/test\_metrics.csv} & Raw, Platt, and isotonic test metric table.\\
+\path{outputs/test\_predictions.csv} & Actual outcomes and saved model probabilities/classes for test rows.\\
+\path{outputs/test\_subgroup\_metrics.csv} & Test fairness metrics by sex and age band.\\
+\path{outputs/validation\_model\_comparison.csv} & Validation scores for the candidate feature/model combinations.\\
+\path{outputs/validation\_permutation\_importance.csv} & How validation performance changes when a feature is shuffled.\\
+\path{outputs/variance\_pca.csv} & Variance retained by each encoder/PCA size.\\
+\path{outputs/audit\_textes.csv} & Counts from the original text-quality audit.\\
+\path{outputs/*shap*.png/csv} & Original global and local SHAP explanations and feature contribution tables.\\
+\path{outputs/comparaison\_test\_bootstrap.csv}, \path{ecarts\_test\_bootstrap.csv} & Original paired test comparison and confidence intervals.\\
+\path{outputs/courbe\_fiabilite\_test.png} & Original probability reliability plot.\\
+\bottomrule
+\end{longtable}
+
+\section{The corrected folder: \texttt{corrected\_final/}}
+\begin{longtable}{p{3.3cm}p{10.2cm}}
+\toprule\textbf{Path} & \textbf{Purpose}\\\midrule\endhead
+\path{README\_FR.md} & Corrected workflow, key result, limitations, and app instructions.\\
+\path{requirements.txt} & Dependencies, including SHAP and the Ollama Python client used by the generator.\\
+\path{generate\_texts.py} & Label-free synthetic text generation with validation and checkpoints.\\
+\path{app.py} & Streamlit app for the validation-selected tabular model.\\
+\path{data/texts.csv} & The 1,000 corrected synthetic narratives and their style-level IDs.\\
+\path{data/latent\_z.csv}, \path{generation\_config.json} & Feature-only style proxy values and documented generation settings.\\
+\path{data/emb\_minilm.npy}, \path{emb\_mpnet.npy} & Frozen encoder vectors for the corrected narratives.\\
+\path{data/german\_decoded.csv}, \path{split\_indices.json} & Model-ready borrower table and fixed partition indexes.\\
+\path{notebooks/01\_...06\_...} & Data exploration, text audit, model evaluation, fairness, matched comparison, and SHAP explanation.\\
+\path{outputs/credit\_scoring\_bundle.joblib} & Corrected selected tabular model with its preprocessing and calibrator.\\
+\path{outputs/test\_metrics.csv}, \path{test\_predictions.csv} & Corrected selected model's final test scores and predictions.\\
+\path{outputs/comparaison\_test\_bootstrap.csv}, \path{ecarts\_test\_bootstrap.csv} & Corrected matched logistic comparison with paired intervals.\\
+\path{outputs/courbe\_fiabilite\_test.png} & Corrected test reliability comparison.\\
+\path{outputs/test\_subgroup\_metrics.csv} & Corrected test fairness figures.\\
+\path{outputs/resume\_shap\_bloc\_texte.csv}, \path{importance\_shap\_variables.csv} & Corrected diagnostic XGBoost-with-text SHAP summaries.\\
+\path{outputs/shap\_beeswarm\_global.png}, \path{shap\_local\_risque\_*.png} & Corrected diagnostic global and three local explanations.\\
+\bottomrule
+\end{longtable}
+
+\chapter{How to open and run the project}
+\section{Open notebooks}
+Open VS Code or Jupyter and open one project folder at a time. Begin with \texttt{final/} for the original version, or \texttt{corrected\_final/} for the new experiment. Run notebooks in numbered order. Notebook 00 in the original folder is a preserved archive; notebooks 01--06 are the organized version.
+
+The embedding arrays are already saved, so you do not need to rerun text generation just to run the model notebooks. To regenerate the corrected text intentionally, install the requirements, make sure Ollama is running and the local \texttt{qwen2.5:3b} model is available, then run \texttt{python generate\_texts.py} from \texttt{corrected\_final/}. It takes time because it creates 1,000 individual narratives.
+
+\section{Run Streamlit}
+For the original app:
+\begin{lstlisting}[language=bash]
+cd final
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+\end{lstlisting}
+
+For the corrected app, use the same commands from \texttt{corrected\_final/}. Keep the terminal open while the app is running. The local address printed by Streamlit is where the browser connects.
+
+\section{Git status}
+The original version was pushed to the GitHub repository. The corrected version is currently local and has not been pushed. Do not assume the repository page contains the corrected folder unless a later commit is deliberately made and pushed.
+
+\chapter{Questions a professor may ask}
+\begin{description}[leftmargin=4.1cm,style=nextline]
+\item[Why German Credit?] It is an allowed open UCI dataset and is small enough for a clear course project. It has 1,000 records and a binary default outcome.
+\item[Why synthetic text?] The dataset has no reliable borrower-written loan narratives, so the project creates explicitly synthetic ones as required by the assignment.
+\item[Why use two encoders?] To check whether the result depends on how text meaning is represented. MiniLM is smaller/faster; MPNet is another frozen sentence encoder.
+\item[Why PCA?] Embeddings have hundreds of coordinates. PCA compresses them to 16 or 64 while retaining much of the variation, and makes model comparison manageable.
+\item[Why WoE?] WoE is a simple, interpretable way to encode categories using training-only default proportions. It provides a meaningful baseline.
+\item[Why class weighting and a threshold?] Defaults are fewer and the error costs differ. Weighting helps training pay attention to defaults; the threshold reflects the 5:1 cost matrix.
+\item[Why calibrate?] Ranking can be useful even when probabilities are too high or low. Platt and isotonic calibration adjust probability reliability using development predictions.
+\item[Did text improve the corrected model?] We found no reliable gain. The paired test AUC difference was about 0.001 and its 95 percent interval included zero.
+\item[What does 33.6 percent SHAP text share mean?] For the diagnostic XGBoost candidate, about one third of its average absolute SHAP magnitude came from text PCA components. This says the model used text; it does not say the model became better because of text.
+\item[Is the model fair?] We measured differences by sex and age. Those numbers are descriptive and uncertain for small groups. The model still uses \texttt{personal\_status}, a sensitive proxy, so we do not claim it is fair or ready for real lending.
+\item[Can it decide real loans?] No. The data are historical and the narratives are synthetic. The app is a classroom demonstration, not a real credit decision system.
+\end{description}
+
+\chapter{Glossary}
+\begin{description}[leftmargin=2.8cm,style=nextline]
+\item[AUC] How well the score ranks defaults above non-defaults.
+\item[Brier] Average squared probability error; lower is better.
+\item[Calibration] Agreement between predicted probability and observed frequency.
+\item[Default] Failure to repay according to the recorded outcome definition.
+\item[Embedding] Numeric vector created from text by a frozen language encoder.
+\item[False negative] A real defaulter predicted as non-default; this is costlier here.
+\item[False positive] A real non-default predicted as default.
+\item[Gini] Twice AUC minus one.
+\item[KS] Largest cumulative separation between the two outcome groups.
+\item[Latent] Not directly observed. Here the corrected style score is only a synthetic proxy from observed inputs and random noise.
+\item[OOF] Out-of-fold: each development example is predicted by a model that did not train on that example.
+\item[PCA] Principal Component Analysis; a method that compresses numeric features.
+\item[SHAP] Additive feature attributions for one fitted model.
+\item[WoE] Weight of Evidence; category encoding based on default/non-default frequencies.
+\end{description}
+
+\backmatter
+\chapter*{References and provenance}
+Assignment requirements are summarized from the instructor document stored as \texttt{read.md}. Dataset provenance is the UCI Statlog German Credit Data (Hofmann, 1994; DOI: \url{https://doi.org/10.24432/C5NC77}); the included license file is \texttt{data/LICENSE}. The original and corrected results are project outputs, not external performance claims.
+\end{document}

@@ -1,0 +1,78 @@
+variable,mean_abs_shap,groupe
+categorical__checking_status_A14,0.50111574,tabulaire
+numeric__duration,0.24978618,tabulaire
+categorical__credit_history_A34,0.18239479,tabulaire
+numeric__txt_01,0.13704738,texte PCA
+numeric__txt_09,0.12880269,texte PCA
+numeric__txt_05,0.12438662,texte PCA
+categorical__savings_A61,0.10401628,tabulaire
+categorical__checking_status_A11,0.09971938,tabulaire
+numeric__credit_amount,0.09615279,tabulaire
+numeric__txt_12,0.07981238,texte PCA
+numeric__txt_08,0.07460384,texte PCA
+categorical__property_A121,0.067081854,tabulaire
+numeric__txt_06,0.056307524,texte PCA
+categorical__employment_A72,0.05077011,tabulaire
+categorical__property_A124,0.048576526,tabulaire
+categorical__other_installments_A141,0.04695332,tabulaire
+categorical__savings_A65,0.04546224,tabulaire
+categorical__other_installments_A143,0.044513993,tabulaire
+categorical__personal_status_A93,0.042606965,tabulaire
+numeric__txt_10,0.041037984,texte PCA
+numeric__txt_11,0.039150584,texte PCA
+numeric__txt_03,0.036608946,texte PCA
+numeric__txt_07,0.035318337,texte PCA
+numeric__installment_rate,0.03382505,tabulaire
+numeric__txt_15,0.029544776,texte PCA
+numeric__txt_13,0.029249968,texte PCA
+numeric__txt_04,0.023032706,texte PCA
+numeric__age,0.019207887,tabulaire
+numeric__txt_14,0.018817324,texte PCA
+categorical__purpose_A41,0.016641643,tabulaire
+numeric__txt_02,0.016138902,texte PCA
+categorical__purpose_A40,0.013787676,tabulaire
+categorical__employment_A74,0.01221169,tabulaire
+numeric__txt_00,0.011805325,texte PCA
+categorical__telephone_A191,0.0111211,tabulaire
+categorical__housing_A152,0.010540248,tabulaire
+categorical__credit_history_A30,0.009314166,tabulaire
+categorical__checking_status_A12,0.0062121935,tabulaire
+categorical__other_debtors_A103,0.005860593,tabulaire
+categorical__personal_status_A92,0.004295801,tabulaire
+categorical__savings_A62,0.003897354,tabulaire
+categorical__job_A173,0.003113637,tabulaire
+categorical__property_A123,0.0026774972,tabulaire
+categorical__credit_history_A31,0.002651258,tabulaire
+categorical__checking_status_A13,0.0026451154,tabulaire
+categorical__savings_A64,0.002402068,tabulaire
+categorical__foreign_worker_A201,0.0022128206,tabulaire
+categorical__telephone_A192,0.0,tabulaire
+categorical__property_A122,0.0,tabulaire
+categorical__housing_A151,0.0,tabulaire
+categorical__other_debtors_A102,0.0,tabulaire
+categorical__housing_A153,0.0,tabulaire
+categorical__job_A172,0.0,tabulaire
+categorical__job_A171,0.0,tabulaire
+categorical__other_installments_A142,0.0,tabulaire
+categorical__job_A174,0.0,tabulaire
+categorical__purpose_A45,0.0,tabulaire
+categorical__other_debtors_A101,0.0,tabulaire
+categorical__personal_status_A94,0.0,tabulaire
+numeric__residence_since,0.0,tabulaire
+numeric__existing_credits,0.0,tabulaire
+numeric__num_dependents,0.0,tabulaire
+categorical__credit_history_A32,0.0,tabulaire
+categorical__credit_history_A33,0.0,tabulaire
+categorical__purpose_A410,0.0,tabulaire
+categorical__purpose_A42,0.0,tabulaire
+categorical__purpose_A43,0.0,tabulaire
+categorical__purpose_A44,0.0,tabulaire
+categorical__purpose_A46,0.0,tabulaire
+categorical__purpose_A48,0.0,tabulaire
+categorical__purpose_A49,0.0,tabulaire
+categorical__savings_A63,0.0,tabulaire
+categorical__employment_A71,0.0,tabulaire
+categorical__employment_A73,0.0,tabulaire
+categorical__employment_A75,0.0,tabulaire
+categorical__personal_status_A91,0.0,tabulaire
+categorical__foreign_worker_A202,0.0,tabulaire
