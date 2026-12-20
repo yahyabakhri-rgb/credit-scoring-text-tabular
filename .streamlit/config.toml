@@ -1,0 +1,10 @@
+[theme]
+# L'interface (encadrés clairs, métriques) est pensée pour un thème clair.
+base = "light"
+primaryColor = "#315b87"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
