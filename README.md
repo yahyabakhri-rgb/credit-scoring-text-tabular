@@ -44,4 +44,4 @@ Sur 200 dossiers de test, la logistique tabulaire atteint une AUC de 0,815 et un
 
 ## Déploiement
 
-Sur Streamlit Community Cloud, sélectionner ce dépôt, `main` et `app.py` comme point d’entrée, puis Python 3.12. Le fichier `requirements.txt` contient les dépendances de l’application.
+Sur Streamlit Community Cloud, sélectionner ce dépôt, la branche `yahya` et `app.py` comme point d’entrée. Choisir Python 3.12 dans les paramètres avancés avant le déploiement. Le fichier `requirements.txt` contient les dépendances de l’application tabulaire.
