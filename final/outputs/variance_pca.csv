@@ -1,5 +1,0 @@
-encodeur,composantes,variance_expliquee_train
-MiniLM,16,0.6294304
-MiniLM,64,0.8881982
-MPNet,16,0.7036296
-MPNet,64,0.90195656

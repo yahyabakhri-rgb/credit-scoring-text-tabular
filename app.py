@@ -194,7 +194,8 @@ st.markdown("""
 with st.sidebar:
     st.header("À propos du modèle")
     st.write(f"**Modèle :** {bundle['selected_model']}")
-    st.write(f"**Entrées texte :** {bundle['selected_features']}")
+    uses_text = bundle["encoder"] is not None
+    st.write(f"**Variables :** {'tabulaires + texte' if uses_text else 'tabulaires uniquement'}")
     encoder_label = bundle['encoder_name'].split('/')[-1] if bundle['encoder_name'] else 'Aucun (modèle tabulaire)'
     st.write(f"**Encodeur :** {encoder_label}")
     st.metric("Seuil de classification", f"{bundle['threshold']:.2f}")
@@ -211,7 +212,7 @@ with st.sidebar:
 # Exemple de démonstration, clairement identifié comme synthétique.
 example_col, status_col = st.columns([1, 3])
 with example_col:
-    if st.button("Charger un exemple", use_container_width=True):
+    if st.button("Charger un exemple", width="stretch"):
         populate_example(bundle, data, TEXT_PATH)
         st.rerun()
 with status_col:
@@ -229,6 +230,14 @@ categorical_groups = {
     "Profil": ["personal_status", "telephone", "foreign_worker"],
 }
 
+# Valeurs par défaut placées dans session_state avant la création des widgets :
+# on évite ainsi l'avertissement Streamlit « default value + Session State API ».
+numeric_cols = [column for column in bundle["tabular_columns"] if column not in bundle["categorical_columns"]]
+for column in bundle["categorical_columns"]:
+    st.session_state.setdefault(f"input_{column}", str(data[column].mode().iloc[0]))
+for column in numeric_cols:
+    st.session_state.setdefault(f"input_{column}", int(round(data[column].median())))
+
 values = {}
 with st.form("credit_application", clear_on_submit=False):
     tab_credit, tab_situation, tab_profile = st.tabs(list(categorical_groups))
@@ -238,28 +247,25 @@ with st.form("credit_application", clear_on_submit=False):
             for index, column in enumerate(columns):
                 options = sorted(data[column].dropna().astype(str).unique())
                 labels = {code: format_category(column, code) for code in options}
-                default_code = str(data[column].mode().iloc[0])
                 target = left if index % 2 == 0 else right
                 with target:
                     selected = st.selectbox(
                         column.replace("_", " ").capitalize(), options,
-                        index=options.index(default_code), format_func=lambda code, labels=labels: labels[code],
+                        format_func=lambda code, labels=labels: labels.get(code, code),
                         key=f"input_{column}",
                     )
                 values[column] = selected
 
     st.markdown("#### Montant et durée")
-    numeric_cols = [column for column in bundle["tabular_columns"] if column not in bundle["categorical_columns"]]
     numeric_layout = st.columns(3)
     for index, column in enumerate(numeric_cols):
         label, unit = NUMERIC_LABELS.get(column, (column.replace("_", " ").capitalize(), ""))
         minimum = int(data[column].min())
         maximum = int(data[column].max())
-        default = int(round(data[column].median()))
         step = 50 if column == "credit_amount" else 1
         with numeric_layout[index % len(numeric_layout)]:
             values[column] = st.number_input(
-                label, min_value=minimum, max_value=maximum, value=default, step=step,
+                label, min_value=minimum, max_value=maximum, step=step,
                 help=f"Valeur observée dans le jeu d’entraînement ({minimum}–{maximum} {unit}).",
                 key=f"input_{column}",
             )
@@ -275,7 +281,7 @@ with st.form("credit_application", clear_on_submit=False):
         )
     else:
         st.info("La validation a retenu le modèle tabulaire. Le texte a été comparé, mais n’est pas utilisé pour ce score.")
-    submitted = st.form_submit_button("Calculer le score", type="primary", use_container_width=True)
+    submitted = st.form_submit_button("Calculer le score", type="primary", width="stretch")
 
 if submitted:
     # Éviter d'afficher un ancien score si la nouvelle demande est incomplète.

@@ -1,6 +1,0 @@
-indicateur,valeur
-Nombre de composantes texte,16.0
-Contribution texte signée moyenne (log-odds),-0.5695275664329529
-Somme moyenne des |SHAP| du texte (log-odds),2.2139267921447754
-Somme moyenne des |SHAP| tabulaires (log-odds),2.642075300216675
-Part moyenne de magnitude attribuée au texte,0.45316964387893677

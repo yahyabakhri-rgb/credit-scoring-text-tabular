@@ -1,0 +1,10 @@
+# Dépendances de l'application Streamlit (déploiement).
+# Le modèle retenu est tabulaire : PyTorch / sentence-transformers ne sont pas nécessaires ici.
+# Pour réexécuter les notebooks et la génération des textes : requirements-notebooks.txt
+numpy==2.1.3
+pandas==2.2.3
+scikit-learn==1.6.1
+xgboost==3.4.1
+lightgbm==4.7.0
+joblib==1.4.2
+streamlit==1.68.0
