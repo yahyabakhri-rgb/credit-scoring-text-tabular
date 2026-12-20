@@ -1,10 +1,44 @@
-# Scoring de crédit enrichi par le texte
+# Projet 3 — Scoring de crédit enrichi par les descriptions textuelles des prêts
 
-Projet de machine learning sur German Credit. Le projet compare une régression logistique WoE, XGBoost et LightGBM avec et sans descriptions synthétiques.
+Projet de Machine Learning • École Mohammadia d’Ingénieurs (EMI)
 
-## Lancer l’application Streamlit
+## Équipe
 
-Depuis la racine du dépôt, avec Python 3.12 recommandé
+- Yahya Bakhri
+- Mohamed Amine Labib
+- Ibrahim Ben Hassane
+
+**Encadrant** — Professeur Youssef Lamrani Alaoui
+
+**Cours** — Introduction aux techniques de Machine Learning
+
+## Présentation du projet
+
+Ce projet étudie la prédiction du défaut de crédit à partir des données German Credit et de descriptions synthétiques des prêts. Nous comparons une régression logistique WoE, XGBoost et LightGBM avec et sans texte.
+
+Les textes sont générés avec Qwen via Ollama. MiniLM et MPNet produisent les représentations numériques, puis la PCA réduit leur dimension. L’évaluation comprend la calibration, les métriques de discrimination, le bootstrap et l’interprétation SHAP.
+
+## Accès au projet
+
+- [Dépôt GitHub](https://github.com/yahyabakhri-rgb/credit-scoring-text-tabular)
+- [Application Streamlit en ligne](https://credit-scoring-text-tabular-d8qtadgka9waugmykncukd.streamlit.app)
+
+## Contenu du dossier
+
+| Élément | Contenu |
+|---|---|
+| `docs/` | Documents de présentation et rapport |
+| `notebooks/` | Six notebooks, de la préparation des données à SHAP |
+| `data/` | Données, textes synthétiques, partition et vecteurs NumPy |
+| `outputs/` | Modèle enregistré, métriques, prédictions et graphiques |
+| `app.py` | Application Streamlit de démonstration |
+| `generate_texts.py` | Génération locale des descriptions avec Ollama |
+| `requirements.txt` | Dépendances de l’application |
+| `requirements-notebooks.txt` | Dépendances des analyses |
+
+## Lancer l’application en local
+
+Depuis la racine du dossier, avec Python 3.12 recommandé
 
 ```bash
 python3.12 -m venv .venv
@@ -13,35 +47,10 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Le modèle enregistré est une logistique WoE tabulaire. L’application affiche la probabilité de défaut et la décision au seuil retenu. Elle constitue une démonstration académique.
+Pour reprendre les analyses, installer les dépendances de `requirements-notebooks.txt` dans un environnement dédié et ouvrir les notebooks de `01` à `06`. Les données, embeddings et résultats sont déjà enregistrés.
 
-Si `.venv` existe déjà, lancer directement `.venv/bin/python -m streamlit run app.py` sur macOS ou Linux. Cette commande utilise l’environnement du projet même si Conda est actif.
+## Résultat principal
 
-## Structure
+La logistique WoE tabulaire obtient une AUC de 0,815 et un score de Brier de 0,155 après calibration sur le test. L’ajout de MiniLM donne un gain d’AUC de 0,001, avec un intervalle bootstrap à 95 % de −0,022 à +0,024. Aucun gain fiable du texte n’a été établi dans cette expérience.
 
-- `app.py` et `.streamlit/config.toml` — application et configuration du thème.
-- `data/` — données German Credit, textes synthétiques, partition, facteurs de style et embeddings NumPy (`.npy`).
-- `notebooks/` — six étapes, de la préparation à l’interprétation SHAP.
-- `generate_texts.py` — génération locale des textes avec Ollama et Qwen.
-- `outputs/` — modèle `joblib`, métriques, prédictions et graphiques.
-- [Présentation complète](docs/Soutenance.pdf) — les trois parties avec code, mathématiques et graphiques.
-
-## Reproduire les analyses
-
-Les données, embeddings et résultats sont déjà fournis. Pour réexécuter les notebooks, installer les dépendances supplémentaires dans un environnement dédié
-
-```bash
-python -m pip install -r requirements-notebooks.txt
-python -m pip install jupyter
-jupyter notebook
-```
-
-Ouvrir les notebooks dans l’ordre de `01` à `06`. La génération de nouveaux textes exige Ollama et le modèle `qwen2.5:3b`. Les textes fournis sont synthétiques. Le facteur de style est construit à partir de variables observées et de bruit, sans utiliser la cible pour générer les textes.
-
-## Résultats
-
-Sur 200 dossiers de test, la logistique tabulaire atteint une AUC de 0,815 et un Brier calibré de 0,155. Le gain d’AUC de la variante MiniLM est de 0,001, avec un intervalle bootstrap à 95 % de −0,022 à +0,024. Aucun gain fiable du texte n’a été établi.
-
-## Déploiement
-
-Sur Streamlit Community Cloud, sélectionner ce dépôt, la branche `yahya` et `app.py` comme point d’entrée. Choisir Python 3.12 dans les paramètres avancés avant le déploiement. Le fichier `requirements.txt` contient les dépendances de l’application tabulaire.
+L’application utilise le modèle tabulaire retenu sur la validation. Elle sert à la démonstration académique.
