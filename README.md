@@ -7,13 +7,15 @@ Projet de machine learning sur German Credit. Le projet compare une régression 
 Depuis la racine du dépôt, avec Python 3.12 recommandé
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 Le modèle enregistré est une logistique WoE tabulaire. L’application affiche la probabilité de défaut et la décision au seuil retenu. Elle constitue une démonstration académique.
+
+Si `.venv` existe déjà, lancer directement `.venv/bin/python -m streamlit run app.py` sur macOS ou Linux. Cette commande utilise l’environnement du projet même si Conda est actif.
 
 ## Structure
 

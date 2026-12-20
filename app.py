@@ -1,7 +1,4 @@
 from pathlib import Path
-# Charger XGBoost avant PyTorch (importé par sentence-transformers) pour éviter
-# un conflit natif lors du chargement du modèle sauvegardé sous macOS/Conda.
-import xgboost
 import joblib
 import numpy as np
 import pandas as pd
@@ -212,7 +209,7 @@ with st.sidebar:
 # Exemple de démonstration, clairement identifié comme synthétique.
 example_col, status_col = st.columns([1, 3])
 with example_col:
-    if st.button("Charger un exemple", width="stretch"):
+    if st.button("Charger un exemple", use_container_width=True):
         populate_example(bundle, data, TEXT_PATH)
         st.rerun()
 with status_col:
@@ -281,7 +278,7 @@ with st.form("credit_application", clear_on_submit=False):
         )
     else:
         st.info("La validation a retenu le modèle tabulaire. Le texte a été comparé, mais n’est pas utilisé pour ce score.")
-    submitted = st.form_submit_button("Calculer le score", type="primary", width="stretch")
+    submitted = st.form_submit_button("Calculer le score", type="primary", use_container_width=True)
 
 if submitted:
     # Éviter d'afficher un ancien score si la nouvelle demande est incomplète.
