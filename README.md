@@ -27,27 +27,28 @@ Les textes sont générés avec Qwen via Ollama. MiniLM et MPNet produisent les 
 
 | Élément | Contenu |
 |---|---|
-| `docs/` | Documents de présentation et rapport |
-| `notebooks/` | Six notebooks, de la préparation des données à SHAP |
-| `data/` | Données, textes synthétiques, partition et vecteurs NumPy |
-| `outputs/` | Modèle enregistré, métriques, prédictions et graphiques |
-| `app.py` | Application Streamlit de démonstration |
-| `generate_texts.py` | Génération locale des descriptions avec Ollama |
-| `requirements.txt` | Dépendances de l’application |
-| `requirements-notebooks.txt` | Dépendances des analyses |
+| `app.py` | Entrée conservée à la racine pour le déploiement Streamlit |
+| `Projet/app.py` | Code de l’application de démonstration |
+| `Projet/notebooks/` | Six notebooks, de la préparation des données à SHAP |
+| `Projet/data/` | Données, textes synthétiques, partitions et vecteurs NumPy |
+| `Projet/outputs/` | Modèle enregistré, métriques, prédictions et graphiques |
+| `docs(rapport:presentation)/` | Présentation et rapport du projet |
+| `Projet/generate_texts.py` | Génération locale des descriptions avec Ollama |
+| `Projet/requirements.txt` | Dépendances de l’application |
+| `Projet/requirements-notebooks.txt` | Dépendances des analyses |
 
 ## Lancer l’application en local
 
-Depuis la racine du dossier, avec Python 3.12 recommandé
+Depuis la racine du dépôt, avec Python 3.12 recommandé
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r Projet/requirements.txt
 python -m streamlit run app.py
 ```
 
-Pour reprendre les analyses, installer les dépendances de `requirements-notebooks.txt` dans un environnement dédié et ouvrir les notebooks de `01` à `06`. Les données, embeddings et résultats sont déjà enregistrés.
+Pour reprendre les analyses, installer `Projet/requirements-notebooks.txt` dans un environnement dédié et ouvrir les notebooks de `Projet/notebooks/` de `01` à `06`. Les données, embeddings et résultats sont déjà enregistrés.
 
 ## Résultat principal
 
