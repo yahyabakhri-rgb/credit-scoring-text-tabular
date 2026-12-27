@@ -34,7 +34,8 @@ Les textes sont générés avec Qwen via Ollama. MiniLM et MPNet produisent les 
 | `Projet/outputs/` | Modèle enregistré, métriques, prédictions et graphiques |
 | `docs(rapport:presentation)/` | Présentation et rapport du projet |
 | `Projet/generate_texts.py` | Génération locale des descriptions avec Ollama |
-| `Projet/requirements.txt` | Dépendances de l’application |
+| `requirements.txt` | Dépendances installées par Streamlit Community Cloud |
+| `Projet/requirements.txt` | Dépendances de l’application pour un lancement local |
 | `Projet/requirements-notebooks.txt` | Dépendances des analyses |
 
 ## Lancer l’application en local
